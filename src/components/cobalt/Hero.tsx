@@ -107,6 +107,42 @@ export default function Hero({ scrollVelocity = 0, scrollProgress = 0 }: HeroPro
         transformOrigin: '50% 60%',
       }}
     >
+      <div className="holiday-santa" aria-hidden="true">
+        <svg viewBox="0 0 64 72" fill="none">
+          <path d="M10 26 4 17l19 4Q35 8 49 19l11-7-3 17" fill="#fff" />
+          <path d="M11 29q0-18 21-18t21 18v8H11z" fill="#b51e35" />
+          <path d="M8 30q24 9 48 0v9Q32 48 8 39z" fill="#fff" />
+          <circle cx="32" cy="47" r="18" fill="#f4c7a5" />
+          <path d="M13 47q19 7 38 0v12q-19 17-38 0z" fill="#fff" />
+          <circle cx="25" cy="45" r="2" fill="#1a0a0d" /><circle cx="39" cy="45" r="2" fill="#1a0a0d" />
+          <path d="M28 52q4 4 8 0" stroke="#6b1022" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="53" cy="17" r="5" fill="#fff" />
+        </svg>
+      </div>
+      <div className="holiday-sleigh" aria-hidden="true">
+        <svg viewBox="0 0 224 64" fill="none">
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((reindeer) => {
+            const x = 5 + reindeer * 21;
+            return (
+              <g key={reindeer} transform={`translate(${x} ${reindeer % 2 ? 5 : 0})`}>
+                <path d="M1 28q7-4 13 0l5 4-4 3H5z" fill="#8b5a36" />
+                <path d="M12 27q1-7 6-7l3 3-3 5" fill="#8b5a36" />
+                <circle cx="19" cy="22" r="1" fill="#fff" />
+                <path d="M14 20 12 15m3 4 2-6m0 7 5-4" stroke="#e8c468" strokeWidth="1.4" strokeLinecap="round" />
+                <path d="m6 34-2 6m7-5v6m5-7 2 5" stroke="#6b1022" strokeWidth="1.5" strokeLinecap="round" />
+              </g>
+            );
+          })}
+          <path d="M12 35q68 13 143 7" stroke="#e8c468" strokeWidth="1.4" strokeDasharray="3 2" />
+          <path d="M161 38q8-8 20-5l12 5-3 9h-28z" fill="#b51e35" />
+          <path d="M162 47q17 6 34 0" stroke="#e8c468" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M176 34q-2-12 8-12t8 12" fill="#fff" />
+          <circle cx="185" cy="30" r="6" fill="#f4c7a5" />
+          <path d="M178 29q7 3 14 0v-6q-7-7-14 0z" fill="#b51e35" />
+          <circle cx="194" cy="21" r="2" fill="#fff" />
+          <path d="M165 35h7l-2-8h-7z" fill="#6b1022" /><path d="M165 27h8v2h-8z" fill="#e8c468" />
+        </svg>
+      </div>
       {/* Background Shapes with Idle Loops & Parallax */}
       <div className="absolute inset-0 pointer-events-none select-none overflow-hidden z-0" aria-hidden="true">
         {/* 1. Accent 1 Circle: Breathes (idle pulse) + scroll parallax */}

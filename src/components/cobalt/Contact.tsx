@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { DATA } from '../../data';
 import { Mail, ArrowUpRight, Copy, Check, FileText } from 'lucide-react';
 import { useMagnetic } from './useMagnetic';
+import SnowBear from '../SnowBear';
 
 export default function Contact() {
   const [copied, setCopied] = useState(false);
@@ -20,6 +21,7 @@ export default function Contact() {
       className="relative z-20 bg-primary text-paper pt-32 sm:pt-44 pb-16 px-6 sm:px-12 border-t-2 border-paper/20 overflow-hidden"
       aria-label="Direct Contact and Communication Channel"
     >
+      <SnowBear />
       {/* Corner Floating Shapes: Accent 1 Circle & Accent 2 Half-Moon with Gentle Idle Float */}
       <div className="absolute -bottom-16 -right-16 pointer-events-none select-none z-0" aria-hidden="true">
         {/* Accent 1 Circle */}

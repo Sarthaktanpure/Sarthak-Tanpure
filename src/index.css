@@ -20,6 +20,201 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+html, body, #root { width: 100%; min-width: 320px; }
+img, video, iframe { max-width: 100%; }
+
+.snowfall-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+.snowfall-toggle {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  color: var(--paper);
+  background: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--paper) 55%, transparent);
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: pointer;
+}
+.snowfall-toggle:hover { color: var(--accent-2); }
+
+.footer-snowbank {
+  position: absolute;
+  z-index: 11;
+  inset: auto 0 0;
+  height: 146px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.footer-snowbank::before,
+.footer-snowbank::after {
+  position: absolute;
+  right: -4%;
+  bottom: -58px;
+  left: -4%;
+  height: 130px;
+  content: '';
+  border-top: 1px solid rgba(26, 10, 13, .22);
+  border-radius: 52% 48% 0 0 / 25% 32% 0 0;
+  background: linear-gradient(180deg, #fff 0%, #f8f7f4 68%, #e8e3dd 100%);
+  box-shadow: 0 -8px 25px rgba(26, 10, 13, .12);
+}
+.footer-snowbank::after {
+  right: 24%;
+  bottom: -77px;
+  left: -18%;
+  height: 118px;
+  background: linear-gradient(180deg, #fff 0%, #f3f1ed 100%);
+  opacity: .96;
+}
+.snow-bear {
+  position: absolute;
+  z-index: 1;
+  top: auto;
+  right: 12%;
+  bottom: 36px;
+  width: clamp(76px, 9vw, 118px);
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  filter: drop-shadow(0 5px 4px rgba(26, 10, 13, .18));
+  user-select: none;
+}
+.snow-bear svg { display: block; width: 100%; height: auto; }
+.snow-bear:hover { filter: drop-shadow(0 8px 8px rgba(26, 10, 13, .26)); }
+.snow-bear.is-dragging { cursor: grabbing; }
+.nav-snow-teddy { display: block; width: 25px; height: 29px; flex: 0 0 auto; margin-left: 2px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .24)); }
+.nav-snow-teddy svg { display: block; width: 100%; height: 100%; }
+.holiday-santa { position: absolute; z-index: 2; top: 21%; left: 5%; width: clamp(38px, 5vw, 62px); pointer-events: none; filter: drop-shadow(0 5px 5px rgba(26, 10, 13, .22)); animation: santaBob 4s ease-in-out infinite; }
+.holiday-santa svg { display: block; width: 100%; }
+.holiday-sleigh { position: absolute; z-index: 3; top: 13%; left: 0; width: clamp(150px, 19vw, 224px); pointer-events: none; filter: drop-shadow(0 4px 4px rgba(26, 10, 13, .24)); animation: sleighFlight 24s linear infinite; }
+.holiday-sleigh svg { display: block; width: 100%; overflow: visible; }
+@keyframes santaBob { 50% { transform: translateY(-5px) rotate(-3deg); } }
+@keyframes sleighFlight { from { transform: translateX(105vw) translateY(0); } 50% { transform: translateX(42vw) translateY(-16px); } to { transform: translateX(-120%); } }
+
+.new-year-backdrop {
+  position: fixed;
+  z-index: 10002;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgba(20, 7, 11, .78);
+  backdrop-filter: blur(10px);
+  animation: wishFadeIn .45s ease both;
+}
+.new-year-card {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 780px);
+  min-height: min(570px, calc(100dvh - 40px));
+  max-height: calc(100dvh - 40px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 58px clamp(24px, 7vw, 76px) 48px;
+  color: var(--paper);
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 122, 69, .2), transparent 55%), linear-gradient(145deg, #76162a, #3d0b18 75%);
+  border: 1px solid rgba(243, 233, 220, .48);
+  box-shadow: 0 28px 100px rgba(0, 0, 0, .5), inset 0 0 0 7px rgba(243, 233, 220, .045);
+  animation: wishPop .72s cubic-bezier(.16, 1.3, .3, 1) both;
+}
+.new-year-card::before, .new-year-card::after {
+  position: absolute;
+  z-index: -1;
+  inset: 14px;
+  content: '';
+  border: 1px solid rgba(232, 196, 104, .26);
+  pointer-events: none;
+}
+.new-year-card::after { inset: 20px; border-color: rgba(243, 233, 220, .09); }
+.new-year-close {
+  position: absolute;
+  z-index: 4;
+  top: 22px;
+  right: 22px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: var(--paper);
+  background: rgba(26, 10, 13, .42);
+  border: 1px solid rgba(243, 233, 220, .35);
+  cursor: pointer;
+  transition: color .2s, background .2s, transform .2s;
+}
+.new-year-close:hover { color: var(--ink); background: var(--accent-2); transform: rotate(90deg); }
+.new-year-content { position: relative; z-index: 2; width: 100%; max-width: 600px; max-height: calc(100dvh - 170px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--accent-2) transparent; padding: 4px 8px 12px; }
+.wish-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-2); font: 11px var(--font-mono); letter-spacing: .18em; }
+.wish-kicker { margin: 25px 0 5px; color: rgba(243, 233, 220, .8); font: 500 clamp(14px, 2vw, 18px) var(--font-display); letter-spacing: .02em; }
+.new-year-card h2 { margin: 0; color: #fff; font: 900 clamp(56px, 11vw, 100px)/.78 var(--font-display); letter-spacing: -.075em; }
+.new-year-card h2 span { color: var(--accent-2); font-size: .69em; letter-spacing: -.04em; }
+.wish-rule { position: relative; width: min(220px, 55%); height: 1px; margin: 26px auto 20px; background: rgba(243, 233, 220, .24); }
+.wish-rule span { position: absolute; top: -3px; left: calc(50% - 4px); width: 8px; height: 8px; background: var(--accent-2); transform: rotate(45deg); }
+.wish-message { max-width: 560px; margin: 0 auto; color: rgba(243, 233, 220, .92); font: 500 clamp(15px, 2vw, 18px)/1.65 var(--font-display); }
+.wish-message--second { margin-top: 17px; color: rgba(243, 233, 220, .78); font-size: clamp(14px, 1.7vw, 16px); }
+.wish-promises { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 22px 0 0; text-align: left; }
+.wish-promises span { display: grid; gap: 7px; min-height: 72px; align-content: center; padding: 10px; color: rgba(243, 233, 220, .88); background: rgba(243, 233, 220, .07); border: 1px solid rgba(243, 233, 220, .13); font: 10px/1.4 var(--font-mono); }
+.wish-promises b { color: var(--accent-2); font-size: 9px; letter-spacing: .1em; }
+.wish-invite { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; margin-top: 25px; padding: 10px 18px; color: var(--ink); background: var(--accent-2); font: 700 11px var(--font-mono); letter-spacing: .045em; text-decoration: none; transition: transform .2s, background .2s; }
+.wish-invite:hover { background: #fff; transform: translateY(-2px); }
+.wish-signoff { margin: 19px 0 0; color: rgba(243, 233, 220, .66); font: 12px var(--font-mono); }
+.wish-signoff strong { color: #fff; }
+.wish-bottom-line { position: absolute; right: 28px; bottom: 20px; left: 28px; color: rgba(243, 233, 220, .42); font: 9px var(--font-mono); letter-spacing: .2em; }
+.wish-bottom-line span { padding: 0 9px; color: var(--accent-2); }
+.wish-sky { position: absolute; z-index: 1; inset: 0; overflow: hidden; pointer-events: none; }
+.wish-snowfall { position: absolute; inset: 0; overflow: hidden; }
+.wish-snowfall i { position: absolute; top: -12px; left: var(--left); width: var(--size); height: var(--size); border-radius: 50%; background: #fff; opacity: var(--flake-opacity); box-shadow: 0 0 7px rgba(255, 255, 255, .85); animation: popupSnowFall var(--duration) linear var(--delay) infinite; }
+.wish-burst { position: absolute; width: 110px; height: 110px; animation: burstPulse 3s ease-in-out infinite; }
+.wish-burst--one { top: 10%; left: 9%; }.wish-burst--two { top: 13%; right: 9%; transform: scale(.75); animation-delay: .8s; }.wish-burst--three { right: 22%; bottom: 11%; transform: scale(.5); animation-delay: 1.5s; }
+.wish-burst i { position: absolute; top: var(--y); left: var(--x); width: 5px; height: 5px; border-radius: 50%; background: var(--spark); box-shadow: 0 0 12px var(--spark); animation: sparkTwinkle 1.7s ease-in-out var(--delay) infinite alternate; }
+.wish-star { position: absolute; color: var(--accent-2); text-shadow: 0 0 14px rgba(232, 196, 104, .8); animation: starFloat 3s ease-in-out infinite; }
+.wish-star--a { top: 25%; left: 30%; font-size: 17px; }.wish-star--b { top: 33%; right: 26%; font-size: 22px; animation-delay: .6s; }.wish-star--c { bottom: 22%; left: 18%; font-size: 13px; animation-delay: 1.1s; }
+@keyframes wishFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wishPop { from { opacity: 0; transform: translateY(28px) scale(.88) rotateX(8deg); } to { opacity: 1; transform: translateY(0) scale(1) rotateX(0); } }
+@keyframes burstPulse { 50% { opacity: .55; transform: scale(1.12); } }
+@keyframes sparkTwinkle { from { opacity: .28; transform: scale(.55); } to { opacity: 1; transform: scale(1.35); } }
+@keyframes starFloat { 50% { opacity: .55; transform: translateY(-8px) rotate(20deg); } }
+@keyframes popupSnowFall { from { transform: translate3d(0, -10px, 0); } 50% { transform: translate3d(12px, 50vh, 0); } to { transform: translate3d(-5px, 105vh, 0); } }
+@media (max-width: 540px) {
+  .new-year-backdrop { padding: 12px; }
+  .new-year-card { min-height: min(540px, calc(100dvh - 24px)); max-height: calc(100dvh - 24px); padding: 68px 26px 54px; }
+  .wish-burst { opacity: .55; transform: scale(.65); }
+  .wish-burst--one { top: 8%; left: -8%; }.wish-burst--two { top: 8%; right: -10%; }
+  .wish-message { font-size: 15px; }
+  .wish-promises { grid-template-columns: 1fr; gap: 6px; margin-top: 16px; }
+  .wish-promises span { min-height: 48px; }
+  .new-year-content { max-height: calc(100dvh - 160px); }
+  .wish-bottom-line { font-size: 8px; letter-spacing: .13em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .holiday-santa, .holiday-sleigh, .wish-burst, .wish-burst i, .wish-star, .new-year-card, .new-year-backdrop { animation: none !important; }
+}
+
+@media (max-width: 380px) {
+  header > div { padding-left: 8px; padding-right: 8px; }
+  header nav { gap: 4px; }
+  header nav > a, header nav > button:last-child { padding-left: 6px; padding-right: 6px; }
+  header nav > a { font-size: 8px; }
+  .snow-bear { right: 5%; width: 76px; }
+  .nav-snow-teddy { width: 20px; height: 24px; }
+  .holiday-santa { top: 18%; left: 4%; width: 38px; }
+  .holiday-sleigh { top: 14%; width: 150px; }
+}
+
 /* High-contrast Selection */
 ::selection {
   background-color: var(--accent-2);

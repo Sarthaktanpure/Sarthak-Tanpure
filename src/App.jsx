@@ -11,6 +11,8 @@ import Contact from './components/cobalt/Contact';
 import Cursor from './components/cobalt/Cursor';
 import ShapeFX from './components/cobalt/ShapeFX';
 import ResumeModal from './components/ResumeModal';
+import Snowfall from './components/Snowfall';
+import NewYearWish from './components/NewYearWish';
 
 export default function App() {
   const [loading, setLoading] = useState(() => {
@@ -133,6 +135,8 @@ export default function App() {
       {/* 4. Minimal Difference Cursor (Fine Pointers) */}
       <Cursor />
 
+      <Snowfall />
+
       {/* 5. Minimal Swiss Navigation */}
       <Nav onOpenResume={() => setIsResumeOpen(true)} />
 
@@ -162,6 +166,7 @@ export default function App() {
         isOpen={isResumeOpen}
         onClose={() => setIsResumeOpen(false)}
       />
+      <NewYearWish />
     </div>
   );
 }
