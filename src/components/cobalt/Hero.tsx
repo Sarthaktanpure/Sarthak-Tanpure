@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { DATA } from '../../data';
 import { ArrowDown } from 'lucide-react';
 import { useMagnetic } from './useMagnetic';
@@ -182,7 +182,7 @@ export default function Hero({ scrollVelocity = 0, scrollProgress = 0 }: HeroPro
         </div>
       </div>
 
-      {/* Rotating Circular Sticker: "Click anywhere — make a mess —" */}
+      {/* Rotating Circular Sticker: "Click anywhere â€” make a mess â€”" */}
       <div
         className="absolute top-24 sm:top-32 right-6 sm:right-12 z-20 select-none"
         style={{
@@ -203,7 +203,7 @@ export default function Hero({ scrollVelocity = 0, scrollProgress = 0 }: HeroPro
             />
             <text className="text-[8.5px] font-mono uppercase tracking-[0.24em] fill-paper font-black">
               <textPath href="#heroStickerPath" startOffset="0%">
-                CLICK ANYWHERE — MAKE A MESS —
+                CLICK ANYWHERE â€” MAKE A MESS â€”
               </textPath>
             </text>
           </svg>
@@ -275,7 +275,7 @@ export default function Hero({ scrollVelocity = 0, scrollProgress = 0 }: HeroPro
         }}
       >
         <p className="poster-body text-base sm:text-lg md:text-xl text-paper font-medium max-w-2xl leading-snug">
-          {DATA.tagline} <span className="block mt-2 text-sm sm:text-base text-paper/75">Sarthak Tanpure — software developer focused on applied machine learning, AI, and full-stack engineering.</span>
+          {DATA.tagline} <span className="block mt-2 text-sm sm:text-base text-paper/75">Sarthak Tanpure â€” MERN stack developer and third-year B.E. Information Technology student at PREC, Loni.</span>
         </p>
 
         <button

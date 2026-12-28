@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { DATA } from '../../data';
 
 interface AboutProps {
@@ -58,6 +58,9 @@ export default function About({ scrollProgress = 0 }: AboutProps) {
           </span>
         </div>
 
+        <p className="poster-body max-w-4xl mb-12 text-base sm:text-lg leading-relaxed text-ink/90">
+          I am Sarthak Tanpure, a third-year B.E. Information Technology student at Pravara Rural Engineering College (PREC), Loni, in Ahilyanagar, Maharashtra. I expect to graduate in 2028 and work with the MERN stack to build web applications, while exploring artificial intelligence and machine learning. My education connects Loni with Rahuri, where I completed my Higher Secondary Certificate at ASC College. I use this portfolio to share selected software and machine learning projects, the tools behind them, and ways to explore the code. As co-founder of WebCraft Studio, I am also involved in a web studio focused on creating websites. My interests span front-end interfaces, server-side application development, data, and AI/ML. This page brings together my background, skills, project work, education, and contact links in one place.
+        </p>
         {/* Two-Column Grid: Statement on Left, Rotating Badge on Right */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Main Statement (Darkens Word-by-Word on Scroll from grey to ink) */}
@@ -153,7 +156,7 @@ export default function About({ scrollProgress = 0 }: AboutProps) {
                 />
                 <text className="text-[7.5px] font-mono uppercase tracking-[0.19em] fill-ink font-black">
                   <textPath href="#aboutBadgeCircle" startOffset="0%">
-                    APPLIED MACHINE LEARNING • SCALABLE SYSTEMS •
+                    APPLIED MACHINE LEARNING â€¢ SCALABLE SYSTEMS â€¢
                   </textPath>
                 </text>
               </svg>

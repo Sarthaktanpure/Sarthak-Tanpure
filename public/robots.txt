@@ -1,11 +1,4 @@
-# Robots.txt for Sarthak Tanpure Developer Portfolio
-# https://sarthaktanpure-portfolio.vercel.app/
-
-User-agent: *
+﻿User-agent: *
 Allow: /
 
-# Host
-Host: https://sarthaktanpure-portfolio.vercel.app
-
-# Sitemap
-Sitemap: https://sarthaktanpure-portfolio.vercel.app/sitemap.xml
+Sitemap: https://sarthak-tanpure.vercel.app/sitemap.xml
