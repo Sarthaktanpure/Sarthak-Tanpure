@@ -1,4 +1,4 @@
-// Canonical Typed Data Source for Sarthak Tanpure Portfolio
+﻿// Canonical Typed Data Source for Sarthak Tanpure Portfolio
 // Exact Records from Sarthak Tanpure Resume & Verified Profiles
 
 export interface Project {
@@ -86,7 +86,7 @@ export const DATA: PortfolioData = {
   summary: "B.E. Information Technology student (full-time, graduating 2028) with hands-on experience in data analysis, analytics dashboards and machine learning, seeking a Technology Consulting Intern role in data and analytics. Analyzed 20,000+ financial transactions with XGBoost and Isolation Forest, built full-stack MERN apps with REST APIs and Python-based ML services, and delivered a paid client project by translating business requirements into a deployed web application. Solved 250+ DSA problems in Java. Strong written and oral English, teamwork and a learning mindset.",
   statement: [
     "B.E. Information Technology student (Rank 1 in cohort, graduating 2028) at Pravara Rural Engineering College, Loni.",
-    "Hands-on experience in data analysis, analytics dashboards, and machine learning — analyzed 20,000+ transactions with XGBoost & Isolation Forest.",
+    "Hands-on experience in data analysis, analytics dashboards, and machine learning â€” analyzed 20,000+ transactions with XGBoost & Isolation Forest.",
     "Built full-stack MERN apps with REST APIs & Flask ML services, delivered a paid client project (INR 4,999), and solved 250+ DSA problems in Java."
   ],
   technicalSkills: {
@@ -104,7 +104,7 @@ export const DATA: PortfolioData = {
       id: "fraud-detection",
       index: "01",
       title: "Fraud Detection System",
-      dates: "May 2026 – Jun 2026",
+      dates: "May 2026 â€“ Jun 2026",
       category: "AI-Powered Financial Risk Screening",
       tags: ["React", "Node.js", "Express.js", "Flask", "PostgreSQL", "XGBoost", "Python"],
       shape: "circle",
@@ -129,7 +129,7 @@ export const DATA: PortfolioData = {
       id: "developer-networking",
       index: "02",
       title: "Developer Networking Platform",
-      dates: "Aug 2026 – Sep 2026",
+      dates: "Aug 2026 â€“ Sep 2026",
       category: "Real-Time Connections & Messaging",
       tags: ["MongoDB", "Express.js", "React.js", "Node.js", "Socket.IO", "JWT"],
       shape: "square",
@@ -137,14 +137,14 @@ export const DATA: PortfolioData = {
       problem: "Developer collaboration platforms face slow query response times and messaging latency under multi-room concurrent traffic with unindexed collections.",
       approach: "Designed 13+ RESTful APIs with JWT-based authentication, route protection, input validation, and secure bcrypt password hashing, paired with Socket.IO for real-time chat.",
       result: "Enabled profile creation, connection requests and real-time messaging for 100+ simulated users, optimizing MongoDB queries using indexing and aggregation pipelines to reduce average API response time by ~30%.",
-      keyMetric: "∼30%",
+      keyMetric: "âˆ¼30%",
       metricLabel: "API RESPONSE TIME REDUCTION // 100+ SIMULATED USERS",
       stack: ["MongoDB", "Express.js", "React.js", "Node.js", "Socket.IO", "JWT", "Bcrypt"],
       bullets: [
         "Built a developer networking platform enabling profile creation, connection requests and real-time messaging for 100+ simulated users.",
         "Designed and implemented 13+ RESTful APIs supporting authentication, profile management, feeds and connection workflows.",
         "Implemented JWT-based authentication, route protection, input validation and secure bcrypt password hashing.",
-        "Optimized MongoDB queries using indexing and aggregation pipelines, reducing average API response time by ∼30%.",
+        "Optimized MongoDB queries using indexing and aggregation pipelines, reducing average API response time by âˆ¼30%.",
         "Integrated Socket.IO for real-time chat and instant message delivery with persistent conversation storage."
       ],
       githubUrl: "https://github.com/Sarthaktanpure/Developer-Networking-Platform",
@@ -155,7 +155,7 @@ export const DATA: PortfolioData = {
       id: "autonomous-navigation",
       index: "03",
       title: "Autonomous Navigation Using Deep RL",
-      dates: "Oct 2026 – Nov 2026",
+      dates: "Oct 2026 â€“ Nov 2026",
       category: "Vision-Based Deep Reinforcement Learning",
       tags: ["Python", "PyTorch", "Stable-Baselines3", "CNN", "PPO", "Deep RL", "Computer Vision"],
       shape: "triangle",
@@ -186,8 +186,8 @@ export const DATA: PortfolioData = {
       shapeColor: "var(--accent-1)",
       problem: "Radiology workflows benefit from scan analysis that pairs model output with an interpretable visual explanation.",
       approach: "Built a clinical radiology platform combining scan analysis with explainable AI using Grad-CAM.",
-      result: "Project description reports 50–150ms GPU inference latency.",
-      keyMetric: "50–150ms",
+      result: "Project description reports 50â€“150ms GPU inference latency.",
+      keyMetric: "50â€“150ms",
       metricLabel: "REPORTED GPU INFERENCE LATENCY",
       stack: ["React", "TypeScript", "FastAPI", "PyTorch", "Grad-CAM", "MongoDB"],
       bullets: ["Combines scan analysis with explainable AI visualizations."],
@@ -206,8 +206,8 @@ export const DATA: PortfolioData = {
       shapeColor: "var(--primary)",
       problem: "Farmers and buyers need a direct marketplace for listings, bidding, communication, and order tracking.",
       approach: "Built a marketplace with real-time bidding, chat, and order tracking.",
-      result: "Project description reports 100–300ms indexed MongoDB response times.",
-      keyMetric: "100–300ms",
+      result: "Project description reports 100â€“300ms indexed MongoDB response times.",
+      keyMetric: "100â€“300ms",
       metricLabel: "REPORTED INDEXED DATABASE RESPONSE",
       stack: ["React", "Node.js", "MongoDB", "Socket.IO", "Razorpay"],
       bullets: ["Connects farmers and buyers with real-time marketplace workflows."],
@@ -229,7 +229,7 @@ export const DATA: PortfolioData = {
     experience: [
       {
         type: "EXPERIENCE & CLIENT WORK",
-        title: "Jay Yogeshwar Solar – Paid Client Project",
+        title: "Jay Yogeshwar Solar â€“ Paid Client Project",
         meta: "Client Delivery // React.js, Vite, Tailwind CSS, Node.js, Express.js, MongoDB, REST APIs",
         detail: "Built and delivered a production website for a solar business as a paid client project worth INR 4,999, gathering business requirements and translating them into a deployed web application.",
         bullets: [
@@ -241,7 +241,7 @@ export const DATA: PortfolioData = {
       },
       {
         type: "EXPERIENCE & HACKATHONS",
-        title: "India Tech Summit: Innovate 2026 – Team PunarnirmanAI",
+        title: "India Tech Summit: Innovate 2026 â€“ Team PunarnirmanAI",
         meta: "Round 2 Qualifier // Heritage Preservation AI Solution",
         detail: "Developed and presented a technology-driven solution for real-world heritage preservation challenges, advancing to Round 2 of India Tech Summit Innovate 2026 in a 4-member team.",
         bullets: [
@@ -257,7 +257,7 @@ export const DATA: PortfolioData = {
         title: "250+ DSA & Algorithm Problems in Java",
         meta: "LeetCode & GeeksForGeeks // Top 5% Across District Colleges",
         detail: "Solved 250+ DSA/algorithm problems in Java across Arrays, Trees, Graphs, Dynamic Programming, Stacks, and Hash Maps. Ranked in the top 5% across district engineering colleges.",
-        link: "https://leetcode.com/u/Sarthak_Tanpure_01"
+        link: "https://leetcode.com/sarthaktanpure255"
       }
     ],
     education: [
@@ -266,23 +266,23 @@ export const DATA: PortfolioData = {
         title: "Pravara Rural Engineering College (PREC), Loni",
         meta: "Currently Enrolled, B.E. Information Technology (Full-time) // Graduating 2028",
         detail: "Academic Standing: CGPA 8.67 / 10.0 | Rank 1 in Cohort. Full-time undergraduate degree in Information Technology.",
-        link: "https://sarthaktanpure-portfolio.vercel.app/"
+        link: "https://sarthak-tanpure.vercel.app/"
       },
       {
         type: "EDUCATION",
         title: "ASC College, Rahuri",
         meta: "Class XII // Higher Secondary Certificate (HSC)",
         detail: "Graduated with 74.60% in Higher Secondary Certificate (HSC) board examination.",
-        link: "https://sarthaktanpure-portfolio.vercel.app/"
+        link: "https://sarthak-tanpure.vercel.app/"
       }
     ]
   },
   links: {
     github: "https://github.com/Sarthaktanpure",
     linkedin: "https://www.linkedin.com/in/sarthak-tanpure-a74b5133a",
-    leetcode: "https://leetcode.com/u/Sarthak_Tanpure_01",
+    leetcode: "https://leetcode.com/sarthaktanpure255",
     emailMailto: "mailto:sarthaktanpure255@gmail.com",
     resumePdf: "/sarthak_tanpure_resume.pdf",
-    website: "https://sarthaktanpure-portfolio.vercel.app/"
+    website: "https://sarthak-tanpure.vercel.app/"
   }
 };

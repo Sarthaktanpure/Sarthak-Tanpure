@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { ArrowDown, FileText, Send, Terminal, Shield, Cpu, Activity, ExternalLink, Zap } from 'lucide-react';
 import { GithubIcon, LinkedinIcon, LeetCodeIcon } from '../Icons';
 import WebGLHero from '../WebGLHero';
@@ -21,17 +21,17 @@ export default function HeroScene({ onOpenContact, onPullLogs, onOpenFastPath, s
         <div className="flex items-center gap-3">
           <span className="w-2 h-2 rounded-full bg-signal-cyan animate-ping" />
           <span className="telemetry-mono text-signal-cyan font-medium">
-            SCENE 01 / 05 — BOOT
+            SCENE 01 / 05 â€” BOOT
           </span>
           <span className="text-muted/40 font-mono">|</span>
-          <span className="telemetry-mono text-muted">00:00 — 02:00 HRS</span>
+          <span className="telemetry-mono text-muted">00:00 â€” 02:00 HRS</span>
         </div>
 
         <div className="flex items-center gap-4 text-muted text-[11px] font-mono">
           <span className="hidden md:inline">SYSTEM: AUTONOMOUS_OPS</span>
-          <span className="hidden md:inline opacity-30">•</span>
+          <span className="hidden md:inline opacity-30">â€¢</span>
           <span className="text-emerald-400">ALL SYSTEMS ONLINE</span>
-          <span className="opacity-30">•</span>
+          <span className="opacity-30">â€¢</span>
           <span>LATENCY: 12MS</span>
         </div>
       </div>
@@ -77,7 +77,7 @@ export default function HeroScene({ onOpenContact, onPullLogs, onOpenFastPath, s
               className="bracket-box px-6 py-3.5 bg-panel border border-hairline text-display text-xs font-mono tracking-widest uppercase hover:border-signal-cyan/60 hover:text-signal-cyan transition-all flex items-center gap-2"
             >
               <FileText className="w-4 h-4 text-signal-cyan" />
-              <span>PULL THE LOGS (RÉSUMÉ)</span>
+              <span>PULL THE LOGS (RÃ‰SUMÃ‰)</span>
             </button>
 
             <button
@@ -101,7 +101,7 @@ export default function HeroScene({ onOpenContact, onPullLogs, onOpenFastPath, s
                 <GithubIcon className="w-4 h-4" />
               </a>
               <a
-                href="https://www.linkedin.com/in/sarthak-tanpure-a74b5133a/"
+                href="https://linkedin.com/in/sarthak-tanpure-a74b5133a"
                 target="_blank"
                 rel="noreferrer"
                 title="LinkedIn: Sarthak Tanpure"
@@ -110,7 +110,7 @@ export default function HeroScene({ onOpenContact, onPullLogs, onOpenFastPath, s
                 <LinkedinIcon className="w-4 h-4" />
               </a>
               <a
-                href="https://leetcode.com/u/Sarthak_Tanpure_01/"
+                href="https://leetcode.com/sarthaktanpure255"
                 target="_blank"
                 rel="noreferrer"
                 title="LeetCode: 250+ DSA Problems"
