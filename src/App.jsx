@@ -145,7 +145,7 @@ export default function App() {
         {/* Section 01: Hero (Sticky sheet with letter stretch and background shapes) */}
         <Hero scrollVelocity={scrollVelocity} scrollProgress={scrollProgress} />
 
-        {/* Section 02: About (Sliding Paper Sheet with word darkening) */}
+        {/* Section 02: About and competitive programming activity */}
         <About scrollProgress={scrollProgress} />
 
         {/* Section 03: Selected Work (Paper with Red Band Header & Accordion) */}

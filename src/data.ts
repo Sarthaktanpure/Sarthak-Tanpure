@@ -67,6 +67,7 @@ export interface PortfolioData {
     github: string;
     linkedin: string;
     leetcode: string;
+    geeksforgeeks: string;
     emailMailto: string;
     resumePdf: string;
     website: string;
@@ -281,6 +282,7 @@ export const DATA: PortfolioData = {
     github: "https://github.com/Sarthaktanpure",
     linkedin: "https://www.linkedin.com/in/sarthak-tanpure-a74b5133a",
     leetcode: "https://leetcode.com/sarthaktanpure255",
+    geeksforgeeks: "https://www.geeksforgeeks.org/profile/sarthaktanpure?tab=activity",
     emailMailto: "mailto:sarthaktanpure255@gmail.com",
     resumePdf: "/sarthak_tanpure_resume.pdf",
     website: "https://sarthak-tanpure.vercel.app/"

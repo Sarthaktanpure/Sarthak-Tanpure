@@ -23,6 +23,7 @@ const ShapeFX = forwardRef<ShapeFXHandle>((_, ref) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const particlesRef = useRef<Particle[]>([]);
   const isLoopRunningRef = useRef(false);
+  const frameIdRef = useRef(0);
   const trailThrottleRef = useRef(0);
 
   // Dynamically resolve theme colors from CSS variables at runtime
@@ -88,7 +89,7 @@ const ShapeFX = forwardRef<ShapeFXHandle>((_, ref) => {
 
     const render = () => {
       if (document.hidden) {
-        requestAnimationFrame(render);
+        isLoopRunningRef.current = false;
         return;
       }
 
@@ -148,10 +149,10 @@ const ShapeFX = forwardRef<ShapeFXHandle>((_, ref) => {
         ctx.restore();
       }
 
-      requestAnimationFrame(render);
+      frameIdRef.current = requestAnimationFrame(render);
     };
 
-    requestAnimationFrame(render);
+    frameIdRef.current = requestAnimationFrame(render);
   };
 
   useEffect(() => {
@@ -210,12 +211,25 @@ const ShapeFX = forwardRef<ShapeFXHandle>((_, ref) => {
         startLoop();
       }
     };
+    const handleVisibility = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(frameIdRef.current);
+        frameIdRef.current = 0;
+        isLoopRunningRef.current = false;
+      } else if (particlesRef.current.length > 0) {
+        startLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
     window.addEventListener('mousemove', handleMouseMove);
 
     return () => {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('click', handleClick);
       window.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      cancelAnimationFrame(frameIdRef.current);
+      frameIdRef.current = 0;
     };
   }, []);
 

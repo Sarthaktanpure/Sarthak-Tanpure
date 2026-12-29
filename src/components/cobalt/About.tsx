@@ -1,176 +1,210 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { ArrowUpRight, Code2, Database, BrainCircuit, Trophy } from 'lucide-react';
 import { DATA } from '../../data';
 
-interface AboutProps {
-  scrollProgress?: number;
+type Difficulty = { name: string; value: number; color: string };
+type ProfileStats = { total: number; difficulties: Difficulty[]; updatedAt: number };
+type LiveStats = { leetcode: ProfileStats | null; gfg: ProfileStats | null };
+
+const LEETCODE_CACHE = 'portfolio-coding-stats-v3';
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function asCount(value: unknown): number {
+  const parsed = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
 }
 
-export default function About({ scrollProgress = 0 }: AboutProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [localProgress, setLocalProgress] = useState(0);
+function makeStats(entries: Array<{ name: string; value: number; color: string }>): ProfileStats {
+  return { total: entries.reduce((sum, entry) => sum + entry.value, 0), difficulties: entries, updatedAt: Date.now() };
+}
 
-  // Compute word-by-word scroll illumination within this section
-  useEffect(() => {
-    const handleScroll = () => {
-      const el = sectionRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const windowHeight = window.innerHeight;
+async function fetchLeetCode(): Promise<ProfileStats> {
+  const query = 'query ($username: String!) { matchedUser(username: $username) { submitStats { acSubmissionNum { difficulty count } } } }';
+  const params = new URLSearchParams({ query, variables: JSON.stringify({ username: 'Sarthak_Tanpure_01' }) });
+  let counts: Array<{ difficulty: string; count: number }> | undefined;
+  let lastError = 'LeetCode profile stats are unavailable';
 
-      // Start when top reaches middle, finish when bottom hits middle
-      const start = windowHeight * 0.85;
-      const end = windowHeight * 0.15;
-      const current = rect.top;
+  try {
+    const response = await fetch('/api/leetcode-stats', { headers: { Accept: 'application/json' } });
+    if (response.ok) {
+      const result = await response.json();
+      if (Array.isArray(result?.counts)) counts = result.counts;
+      else lastError = result?.error || lastError;
+    } else {
+      lastError = `Portfolio API returned ${response.status}`;
+    }
+  } catch (error) {
+    lastError = error instanceof Error ? error.message : lastError;
+  }
 
-      const progress = Math.min(1, Math.max(0, (start - current) / (start - end)));
-      setLocalProgress(progress);
+  // Vite has no serverless /api route; this public-only fallback keeps local previews usable.
+  if (!counts) {
+    const graphQlUrl = `https://leetcode.com/graphql?${params}`;
+    const proxyUrls = [
+      `https://proxy.cors.dev/${graphQlUrl}`,
+      `https://corsproxy.io/?url=${encodeURIComponent(graphQlUrl)}`,
+    ];
+    for (const proxyUrl of proxyUrls) {
+      try {
+        const response = await fetch(proxyUrl, { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error(`CORS proxy returned ${response.status}`);
+        const result = await response.json();
+        const returnedCounts = result?.data?.matchedUser?.submitStats?.acSubmissionNum;
+        if (!Array.isArray(returnedCounts) || !returnedCounts.some((entry: { difficulty: string }) => ['Easy', 'Medium', 'Hard'].includes(entry.difficulty))) {
+          throw new Error(result?.errors?.[0]?.message || 'Profile returned no difficulty counts');
+        }
+        counts = returnedCounts;
+        break;
+      } catch (error) {
+        lastError = error instanceof Error ? error.message : lastError;
+      }
+    }
+  }
+
+  if (!counts) throw new Error(lastError);
+  const byDifficulty = new Map<string, number>(counts.map((entry: { difficulty: string; count: number }) => [entry.difficulty, asCount(entry.count)]));
+  return makeStats([
+    { name: 'Easy', value: byDifficulty.get('Easy') || 0, color: '#9cc98c' },
+    { name: 'Medium', value: byDifficulty.get('Medium') || 0, color: 'var(--accent-2)' },
+    { name: 'Hard', value: byDifficulty.get('Hard') || 0, color: 'var(--accent-1)' },
+  ]);
+}
+
+async function fetchGfg(): Promise<ProfileStats> {
+  const response = await fetch('https://gfg-stats.tashif.codes/sarthaktanpure/stats', { headers: { Accept: 'application/json' } });
+  if (!response.ok) throw new Error(`GeeksforGeeks stats request failed (${response.status})`);
+  const result = await response.json();
+  const data = result?.data ?? result;
+  const raw = data?.byDifficulty ?? data?.problemsByDifficulty;
+  if (!raw || typeof raw !== 'object') throw new Error('GeeksforGeeks difficulty stats are unavailable');
+  return makeStats([
+    { name: 'School', value: asCount(raw.school ?? result.School), color: '#9cc98c' },
+    { name: 'Basic', value: asCount(raw.basic ?? result.Basic), color: 'var(--accent-2)' },
+    { name: 'Easy', value: asCount(raw.easy ?? result.Easy), color: '#84b8a2' },
+    { name: 'Medium', value: asCount(raw.medium ?? result.Medium), color: 'var(--accent-1)' },
+    { name: 'Hard', value: asCount(raw.hard ?? result.Hard), color: '#bd5363' },
+  ]);
+}
+
+function readCache(): LiveStats {
+  try {
+    const saved = localStorage.getItem(LEETCODE_CACHE);
+    if (!saved) return { leetcode: null, gfg: null };
+    const parsed = JSON.parse(saved) as LiveStats;
+    return {
+      leetcode: null,
+      gfg: parsed.gfg && Date.now() - parsed.gfg.updatedAt < DAY_MS ? parsed.gfg : null,
     };
+  } catch { return { leetcode: null, gfg: null }; }
+}
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+function PieChart({ platform, stats, accent }: { platform: string; stats: ProfileStats | null; accent: string }) {
+  const total = stats?.total ?? 0;
+  let offset = 0;
+  const gradient = stats && total > 0
+    ? stats.difficulties.map((item) => {
+        const start = offset;
+        offset += (item.value / total) * 100;
+        return `${item.color} ${start}% ${offset}%`;
+      }).join(', ')
+    : 'color-mix(in srgb, var(--ink) 12%, transparent) 0% 100%';
+  return (
+    <div className="about-focus-card" style={{ '--chart-accent': accent } as React.CSSProperties}>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <span className="caption-mono text-[9px] text-paper/55">LIVE SOLVED COUNTS</span>
+          <h3 className="poster-headline mt-2 text-xl text-paper sm:text-2xl">{platform}</h3>
+        </div>
+        <Code2 className="text-accent-2" size={21} />
+      </div>
+      <div className="mt-6 flex items-center gap-5 sm:gap-7">
+        <div className="about-donut" style={{ background: `conic-gradient(${gradient})` }} role="img" aria-label={`${platform}: ${total} accepted problems, distributed by difficulty`}>
+          <div className="about-donut-hole"><span className="poster-headline text-2xl text-paper">{stats ? total : '—'}</span><span className="caption-mono text-[7px] text-paper/50">SOLVED</span></div>
+        </div>
+        <ul className="min-w-0 flex-1 space-y-2.5">
+          {stats ? stats.difficulties.map((item) => <li key={item.name} className="flex items-center gap-2 caption-mono text-[8px] text-paper/75 sm:text-[9px]"><i className="h-2 w-2 shrink-0 rounded-full" style={{ background: item.color }} /><span className="flex-1">{item.name}</span><b className="text-paper">{item.value}</b></li>) : <li className="caption-mono text-[9px] leading-relaxed text-paper/60">Fetching current profile stats…</li>}
+        </ul>
+      </div>
+      <p className="caption-mono mt-4 text-[8px] leading-relaxed text-paper/40">{stats ? `UPDATED ${new Date(stats.updatedAt).toLocaleString()}` : 'PROFILE DATA WILL APPEAR WHEN THE PLATFORM API IS AVAILABLE.'}</p>
+    </div>
+  );
+}
+
+function ProfileCard({ platform, handle, href, accent, description }: { platform: string; handle: string; href: string; accent: string; description: string }) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className="about-profile-card group" style={{ '--profile-accent': accent } as React.CSSProperties}>
+      <div className="flex items-start justify-between gap-3">
+        <div><span className="caption-mono text-[9px] text-ink/50">CODING PROFILE</span><h3 className="poster-headline mt-2 text-2xl sm:text-3xl">{platform}</h3></div>
+        <ArrowUpRight className="mt-1 shrink-0 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" size={20} />
+      </div>
+      <p className="caption-mono mt-3 text-[10px] text-ink/65">@{handle}</p>
+      <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink/70">{description}</p>
+      <span className="caption-mono mt-6 inline-flex items-center gap-2 text-[9px] font-bold">OPEN PROFILE <ArrowUpRight size={13} /></span>
+    </a>
+  );
+}
+
+export default function About() {
+  const [liveStats, setLiveStats] = useState<LiveStats>(readCache);
+  const [statsError, setStatsError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    const cached = readCache();
+    setLiveStats(cached);
+    Promise.allSettled([
+      fetchLeetCode(),
+      cached.gfg ? Promise.resolve(cached.gfg) : fetchGfg(),
+    ]).then((results) => {
+      if (!active) return;
+      const next = {
+        leetcode: results[0].status === 'fulfilled' ? results[0].value : cached.leetcode,
+        gfg: results[1].status === 'fulfilled' ? results[1].value : cached.gfg,
+      };
+      setLiveStats(next);
+      const failures = results.flatMap((result, index) => {
+        if (result.status === 'fulfilled') return [];
+        const platform = index === 0 ? 'LeetCode' : 'GeeksforGeeks';
+        const detail = result.reason instanceof Error ? result.reason.message : 'request failed';
+        return [`${platform}: ${detail}`];
+      });
+      setStatsError(failures.length ? `${failures.join(' · ')}. Reload later to retry.` : '');
+      try { localStorage.setItem(LEETCODE_CACHE, JSON.stringify(next)); } catch { /* Storage can be disabled. */ }
+    });
+    return () => { active = false; };
   }, []);
 
-  // Break statements into words for the darkening effect
-  const fullStatement = DATA.statement.join(' ');
-  const words = fullStatement.split(' ');
-
-  // Extra scroll-linked rotation for the circular badge
-  const badgeScrollRotate = scrollProgress * 360;
-
   return (
-    <section
-      id="about"
-      ref={sectionRef}
-      className="relative z-20 bg-paper text-ink pt-28 sm:pt-36 pb-28 px-6 sm:px-12 sheet-rounded shadow-[0_-28px_56px_color-mix(in_srgb,var(--ink)_20%,transparent)] border-t-2 border-ink/20 overflow-hidden"
-    >
-      <div className="max-w-7xl mx-auto">
-        {/* Section Header with 2px Rule */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-2 border-ink pb-6 mb-16">
-          <div className="flex items-center gap-3">
-            <div className="w-4 h-4 bg-accent-1 rounded-full" />
-            <h2 className="caption-mono font-black text-ink text-xs sm:text-sm">
-              01 // STATEMENT & PERSPECTIVE
-            </h2>
-          </div>
-          <span className="caption-mono text-ink/60 text-xs">
-            SWISS POSTER FORMAT // 2026
-          </span>
+    <section id="about" className="relative z-20 overflow-hidden border-t-2 border-ink/20 bg-paper px-6 pb-20 pt-24 text-ink shadow-[0_-28px_56px_color-mix(in_srgb,var(--ink)_20%,transparent)] sheet-rounded sm:px-12 sm:pb-28 sm:pt-32">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-11 flex flex-col justify-between gap-4 border-b-2 border-ink pb-5 sm:mb-14 sm:flex-row sm:items-end">
+          <div className="flex items-center gap-3"><span className="h-4 w-4 rounded-full bg-accent-1" /><h2 className="caption-mono text-xs font-black sm:text-sm">01 // ABOUT ME</h2></div>
+          <span className="caption-mono text-[10px] text-ink/55">ENGINEERING · CURIOSITY · CONSISTENCY</span>
         </div>
 
-        <p className="poster-body max-w-4xl mb-12 text-base sm:text-lg leading-relaxed text-ink/90">
-          I am Sarthak Tanpure, a third-year B.E. Information Technology student at Pravara Rural Engineering College (PREC), Loni, in Ahilyanagar, Maharashtra. I expect to graduate in 2028 and work with the MERN stack to build web applications, while exploring artificial intelligence and machine learning. My education connects Loni with Rahuri, where I completed my Higher Secondary Certificate at ASC College. I use this portfolio to share selected software and machine learning projects, the tools behind them, and ways to explore the code. As co-founder of WebCraft Studio, I am also involved in a web studio focused on creating websites. My interests span front-end interfaces, server-side application development, data, and AI/ML. This page brings together my background, skills, project work, education, and contact links in one place.
-        </p>
-        {/* Two-Column Grid: Statement on Left, Rotating Badge on Right */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Main Statement (Darkens Word-by-Word on Scroll from grey to ink) */}
-          <div className="lg:col-span-8">
-            <h3 className="poster-headline text-3xl sm:text-5xl md:text-6xl font-black leading-[1.05] tracking-poster">
-              {words.map((word, i) => {
-                const wordThreshold = i / words.length;
-                const isLit = localProgress >= wordThreshold;
-                return (
-                  <span
-                    key={i}
-                    className="inline-block mr-2.5 sm:mr-3.5 transition-colors duration-300 ease-out"
-                    style={{
-                      color: isLit ? 'var(--ink)' : 'color-mix(in srgb, var(--ink) 22%, transparent)',
-                      fontVariationSettings: isLit ? "'wdth' 105, 'wght' 900" : "'wdth' 90, 'wght' 800",
-                    }}
-                  >
-                    {word}
-                  </span>
-                );
-              })}
-            </h3>
-
-            {/* Quick Metrics Strip */}
-            <div className="mt-16 pt-8 border-t-2 border-ink/15 grid grid-cols-2 sm:grid-cols-3 gap-6">
-              <div>
-                <span className="caption-mono text-ink/60 text-[11px] block">ACADEMIC STANDING</span>
-                <span className="poster-headline text-2xl sm:text-3xl text-primary font-black mt-1 block">
-                  RANK 1
-                </span>
-                <span className="caption-mono text-xs text-ink/80 mt-0.5 block">
-                  8.67 CGPA // PREC LONI
-                </span>
-              </div>
-
-              <div>
-                <span className="caption-mono text-ink/60 text-[11px] block">ALGORITHMIC RIGOR</span>
-                <span className="poster-headline text-2xl sm:text-3xl text-accent-1 font-black mt-1 block">
-                  250+
-                </span>
-                <span className="caption-mono text-xs text-ink/80 mt-0.5 block">
-                  JAVA PROBLEMS SOLVED
-                </span>
-              </div>
-
-              <div className="col-span-2 sm:col-span-1">
-                <span className="caption-mono text-ink/60 text-[11px] block">TRANSACTION SCALE</span>
-                <span className="poster-headline text-2xl sm:text-3xl text-ink font-black mt-1 block">
-                  20,000+
-                </span>
-                <span className="caption-mono text-xs text-ink/80 mt-0.5 block">
-                  ML FRAUD DETECTION PIPELINE
-                </span>
-              </div>
+        <div className="grid gap-9 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-14">
+          <div>
+            <p className="poster-body max-w-2xl text-base leading-relaxed text-ink/80 sm:text-lg">{DATA.summary}</p>
+            <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="about-stat"><Trophy size={17} className="text-accent-1" /><b>300+</b><span>DSA PROBLEMS REPORTED</span></div>
+              <div className="about-stat"><Code2 size={17} className="text-accent-1" /><b>JAVA</b><span>PRIMARY DSA LANGUAGE</span></div>
+              <div className="about-stat col-span-2 sm:col-span-1"><BrainCircuit size={17} className="text-accent-1" /><b>6.67 CGPA</b><span>ACADEMIC COHORT</span></div>
             </div>
-
-            {/* Technical Skills Overview Grid */}
-            <div className="mt-12 pt-8 border-t-2 border-ink/15">
-              <span className="caption-mono text-primary font-black text-xs block mb-4 tracking-wider">
-                CORE TECHNICAL COMPETENCIES (FROM CURRICULUM VITAE)
-              </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
-                <div className="p-3 bg-white/70 border border-ink/20">
-                  <span className="font-black text-ink block mb-1 text-[11px]">DATA & ANALYTICS / ML:</span>
-                  <span className="text-ink/80 leading-relaxed block">
-                    Data Analysis, Analytics Dashboards, Anomaly Detection, Predictive Modeling, Data Pipelines, PyTorch, XGBoost, Isolation Forest, CNN, PPO Deep RL.
-                  </span>
-                </div>
-                <div className="p-3 bg-white/70 border border-ink/20">
-                  <span className="font-black text-ink block mb-1 text-[11px]">FULL-STACK & SYSTEMS:</span>
-                  <span className="text-ink/80 leading-relaxed block">
-                    React.js, Node.js, Express.js, MERN Stack, REST APIs, Flask, Socket.IO, MongoDB, PostgreSQL, JWT & RBAC, Git, Postman, Vercel.
-                  </span>
-                </div>
-              </div>
-            </div>
+            <div className="mt-5 flex flex-wrap gap-2">{['Arrays & strings', 'Trees & graphs', 'Dynamic programming', 'Hash maps'].map((item) => <span key={item} className="border border-ink/15 bg-white/45 px-3 py-2 caption-mono text-[8px] text-ink/65">{item}</span>)}</div>
           </div>
-
-          {/* Right Column: Rotating Circular Text Badge with Scroll Link */}
-          <div className="lg:col-span-4 flex flex-col items-center justify-center pt-6 lg:pt-12">
-            <div
-              className="relative w-44 h-44 sm:w-56 sm:h-56 flex items-center justify-center select-none"
-              style={{
-                transform: `rotate(${badgeScrollRotate}deg)`,
-                transition: 'transform 0.1s linear',
-              }}
-            >
-              <svg viewBox="0 0 100 100" className="w-full h-full animate-spin-reverse overflow-visible">
-                <path
-                  id="aboutBadgeCircle"
-                  d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0"
-                  fill="none"
-                />
-                <text className="text-[7.5px] font-mono uppercase tracking-[0.19em] fill-ink font-black">
-                  <textPath href="#aboutBadgeCircle" startOffset="0%">
-                    APPLIED MACHINE LEARNING â€¢ SCALABLE SYSTEMS â€¢
-                  </textPath>
-                </text>
-              </svg>
-
-              {/* Accent 1 Center Circle */}
-              <div className="absolute w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-accent-1 shadow-lg flex items-center justify-center text-paper font-black text-xs font-mono uppercase">
-                ENGINEER
-              </div>
-            </div>
-
-            <p className="caption-mono text-center text-ink/60 text-xs mt-8 max-w-xs">
-              ENGINEERED FOR RIGOR, REPRODUCIBILITY, AND DETERMINISTIC BEHAVIOR.
-            </p>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+            <PieChart platform="LeetCode" stats={liveStats.leetcode} accent="var(--accent-1)" />
+            <PieChart platform="GeeksforGeeks" stats={liveStats.gfg} accent="var(--primary)" />
           </div>
+        </div>
+
+        <div className="mt-14 border-t-2 border-ink/15 pt-7 sm:mt-16 sm:pt-9">
+          <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-end"><div><span className="caption-mono text-[9px] text-ink/50">WHERE I PRACTICE</span><h3 className="poster-headline mt-2 text-2xl sm:text-3xl">Coding profiles</h3></div><span className="caption-mono text-[9px] text-ink/50">JAVA · DSA · ALGORITHMIC THINKING</span></div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <ProfileCard platform="LeetCode" handle="Sarthak_Tanpure_01" href="https://leetcode.com/u/Sarthak_Tanpure_01/" accent="var(--accent-1)" description="Accepted-problem totals by difficulty are fetched from the live public profile whenever this page loads." />
+            <ProfileCard platform="GeeksforGeeks" handle="sarthaktanpure" href={DATA.links.geeksforgeeks} accent="var(--primary)" description="Solved counts across School, Basic, Easy, Medium, and Hard refresh daily from public profile stats." />
+          </div>
+          {statsError && <p className="caption-mono mt-3 text-[9px] leading-relaxed text-ink/50">{statsError}</p>}
         </div>
       </div>
     </section>

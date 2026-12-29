@@ -7,7 +7,8 @@ import ProjectScene from './ProjectScene';
 export default function Work() {
   const [openId, setOpenId] = useState<string | null>(DATA.projects[0].id);
   const [hoveredProject, setHoveredProject] = useState<Project | null>(null);
-  const [shapePos, setShapePos] = useState({ x: -100, y: -100, targetX: -100, targetY: -100 });
+  const shapeRef = useRef<HTMLDivElement>(null);
+  const targetPos = useRef({ x: -100, y: -100 });
 
   const toggleAccordion = (id: string) => {
     setOpenId((prev) => (prev === id ? null : id));
@@ -15,29 +16,27 @@ export default function Work() {
 
   // Smooth lerp loop for the floating cursor shape
   useEffect(() => {
-    let animId: number;
+    let animId = 0;
     const lerp = (start: number, end: number, factor: number) => start + (end - start) * factor;
 
     const loop = () => {
-      setShapePos((prev) => ({
-        ...prev,
-        x: lerp(prev.x, prev.targetX, 0.16),
-        y: lerp(prev.y, prev.targetY, 0.16),
-      }));
+      const shape = shapeRef.current;
+      if (shape && hoveredProject) {
+        const x = parseFloat(shape.style.left || '-100');
+        const y = parseFloat(shape.style.top || '-100');
+        shape.style.left = `${lerp(x, targetPos.current.x, 0.16)}px`;
+        shape.style.top = `${lerp(y, targetPos.current.y, 0.16)}px`;
+      }
       animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, []);
+  }, [hoveredProject]);
 
   const handleMouseMove = (e: React.MouseEvent, project: Project) => {
     setHoveredProject(project);
-    setShapePos((prev) => ({
-      ...prev,
-      targetX: e.clientX,
-      targetY: e.clientY,
-    }));
+    targetPos.current = { x: e.clientX, y: e.clientY };
   };
 
   const handleMouseLeave = () => {
@@ -64,12 +63,13 @@ export default function Work() {
 
       {/* Floating Cursor Shape for Active Project Hover (Fine Pointers with Lerp) */}
       <div
+        ref={shapeRef}
         className={`fixed pointer-events-none z-[100] transition-opacity duration-150 -translate-x-1/2 -translate-y-1/2 hidden md:block ${
           hoveredProject ? 'opacity-100' : 'opacity-0'
         }`}
         style={{
-          left: `${shapePos.x}px`,
-          top: `${shapePos.y}px`,
+          left: '-100px',
+          top: '-100px',
         }}
       >
         {hoveredProject?.shape === 'circle' && (

@@ -300,6 +300,16 @@ textarea:focus-visible {
   border-top-right-radius: 44px;
 }
 
+.about-focus-card { padding: 1.25rem; color: var(--paper); background: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 80%, white); box-shadow: 8px 8px 0 color-mix(in srgb, var(--accent-1) 55%, transparent); }
+.about-donut { display: grid; width: 132px; height: 132px; flex: 0 0 132px; place-items: center; border-radius: 50%; }
+.about-donut-hole { display: flex; width: 72%; height: 72%; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; background: var(--ink); }
+.about-profile-card { display: block; min-width: 0; padding: 1.25rem; border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent); border-top: 4px solid var(--profile-accent); background: color-mix(in srgb, white 42%, var(--paper)); color: var(--ink); transition: background-color .2s ease, transform .2s ease; }
+.about-profile-card:hover { background: white; transform: translateY(-2px); }
+.about-stat { display: flex; min-height: 112px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); background: color-mix(in srgb, white 42%, var(--paper)); padding: 12px; }
+.about-stat b { font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; line-height: 1; }
+.about-stat span { font: 8px var(--font-mono); letter-spacing: .05em; color: color-mix(in srgb, var(--ink) 58%, transparent); }
+@media (min-width: 640px) { .about-focus-card, .about-profile-card { padding: 1.5rem; } .about-donut { width: 158px; height: 158px; flex-basis: 158px; } }
+
 /* 2px Solid Ruled Dividers */
 .rule-primary {
   border-color: color-mix(in srgb, var(--paper) 28%, transparent);

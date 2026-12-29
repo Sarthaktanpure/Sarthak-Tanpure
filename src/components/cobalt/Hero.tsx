@@ -10,7 +10,7 @@ interface HeroProps {
 
 export default function Hero({ scrollVelocity = 0, scrollProgress = 0 }: HeroProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [mousePos, setMousePos] = useState<{ x: number; y: number }>({ x: -1000, y: -1000 });
+  const mousePosRef = useRef<{ x: number; y: number }>({ x: -1000, y: -1000 });
   const [isTouch, setIsTouch] = useState(false);
   const [touchTime, setTouchTime] = useState(0);
   const [currentWdths, setCurrentWdths] = useState<number[]>([]);
@@ -40,8 +40,10 @@ export default function Hero({ scrollVelocity = 0, scrollProgress = 0 }: HeroPro
       };
       animId = requestAnimationFrame(touchLoop);
     } else {
+      let pointerActive = false;
       const handleMouseMove = (e: MouseEvent) => {
-        setMousePos({ x: e.clientX, y: e.clientY });
+        mousePosRef.current = { x: e.clientX, y: e.clientY };
+        pointerActive = true;
       };
       window.addEventListener('mousemove', handleMouseMove);
 
@@ -49,15 +51,17 @@ export default function Hero({ scrollVelocity = 0, scrollProgress = 0 }: HeroPro
       const lerp = (start: number, end: number, factor: number) => start + (end - start) * factor;
 
       const lerpLoop = () => {
-        setCurrentWdths((prev) => {
-          return prev.map((currWdth, idx) => {
+        if (pointerActive && !document.hidden) {
+          setCurrentWdths((prev) => {
+            let changed = false;
+            const next = prev.map((currWdth, idx) => {
             const span = letterRefs.current[idx];
             if (!span) return 75;
 
             const rect = span.getBoundingClientRect();
             const centerX = rect.left + rect.width / 2;
             const centerY = rect.top + rect.height / 2;
-            const dist = Math.hypot(mousePos.x - centerX, mousePos.y - centerY);
+            const dist = Math.hypot(mousePosRef.current.x - centerX, mousePosRef.current.y - centerY);
 
             const maxDistance = 300;
             let targetWdth = 75;
@@ -66,9 +70,13 @@ export default function Hero({ scrollVelocity = 0, scrollProgress = 0 }: HeroPro
               targetWdth = 75 + factor * 50; // 75 to 125
             }
 
-            return lerp(currWdth, targetWdth, 0.14);
+            const value = lerp(currWdth, targetWdth, 0.14);
+            if (Math.abs(value - currWdth) > 0.1) changed = true;
+            return value;
+            });
+            return changed ? next : prev;
           });
-        });
+        }
 
         animId = requestAnimationFrame(lerpLoop);
       };
@@ -82,7 +90,7 @@ export default function Hero({ scrollVelocity = 0, scrollProgress = 0 }: HeroPro
     }
 
     return () => cancelAnimationFrame(animId);
-  }, [totalLetters, isTouch, mousePos.x, mousePos.y]);
+  }, [totalLetters, isTouch]);
 
   const scrollToWork = () => {
     const el = document.getElementById('work');
